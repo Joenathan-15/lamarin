@@ -1,0 +1,93 @@
+@import 'tailwindcss';
+
+@layer base {
+  html,
+  body {
+    @apply m-0 h-full w-full;
+  }
+
+  body {
+    @apply overflow-hidden text-white;
+    background: transparent;
+    font-family:
+      Inter,
+      -apple-system,
+      BlinkMacSystemFont,
+      'Segoe UI',
+      sans-serif;
+  }
+}
+
+.onboarding-glass-background,
+.home-glass-background {
+  background-color: rgba(7, 13, 28, 0.3);
+  background-image: linear-gradient(
+    36deg,
+    rgba(50, 68, 111, 0.34) 0%,
+    rgba(18, 24, 45, 0.24) 59%
+  );
+  -webkit-backdrop-filter: blur(12px) saturate(1.65);
+  backdrop-filter: blur(12px) saturate(1.65);
+}
+
+.onboarding-glass-background::before,
+.home-glass-background::before {
+  position: absolute;
+  z-index: 0;
+  top: -44%;
+  left: 8%;
+  width: 84%;
+  height: 145%;
+  background: radial-gradient(
+    ellipse 48% 68% at 50% 0%,
+    rgba(198, 216, 255, 0.26) 0%,
+    rgba(155, 183, 247, 0.12) 48%,
+    rgba(115, 146, 220, 0) 100%
+  );
+  content: '';
+  filter: blur(42px);
+  pointer-events: none;
+}
+
+.onboarding-glass-background::after,
+.home-glass-background::after {
+  position: absolute;
+  z-index: 0;
+  inset: -12%;
+  background: radial-gradient(
+    ellipse 54% 72% at 76% 72%,
+    color-mix(
+      in srgb,
+      var(--theme-secondary-color, transparent) 18%,
+      transparent
+    ),
+    transparent 100%
+  );
+  content: '';
+  filter: blur(44px);
+  pointer-events: none;
+}
+
+.picker-color-field {
+  background-color: #28292e;
+  background-image:
+    radial-gradient(circle, rgba(255, 255, 255, 0.065) 1px, transparent 1.2px),
+    linear-gradient(145deg, rgba(55, 57, 65, 0.58), rgba(31, 32, 37, 0.94));
+  background-size:
+    6px 6px,
+    100% 100%;
+  touch-action: none;
+}
+
+.picker-color-field::before {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.16),
+    hsla(var(--picker-hue, 245), 78%, 55%, 0.1) 55%,
+    rgba(0, 0, 0, 0.1)
+  );
+  content: '';
+  pointer-events: none;
+}
