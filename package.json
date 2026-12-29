@@ -42,6 +42,7 @@
     "vite": "^8.4.6"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.121.0",
     "electron-squirrel-startup": "^1.0.1",
     "motion": "^15.0.3",
     "react": "^19.3.1",
