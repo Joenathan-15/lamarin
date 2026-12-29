@@ -10,9 +10,10 @@ import { ProfilePage } from './profile-page';
 
 type HomePageProps = {
   selectedPortalIds: string[];
+  onLogout: () => Promise<void>;
 };
 
-export function HomePage({ selectedPortalIds }: HomePageProps) {
+export function HomePage({ selectedPortalIds, onLogout }: HomePageProps) {
   const [activePortalId, setActivePortalId] = React.useState(
     () => getFavoriteJobPortals(selectedPortalIds)[0]?.id ?? 'linkedin',
   );
@@ -43,6 +44,7 @@ export function HomePage({ selectedPortalIds }: HomePageProps) {
         onBack={browserNavigation.goBackInBrowserHistory}
         onForward={browserNavigation.goForwardInBrowserHistory}
         onReload={browserNavigation.reloadBrowserPage}
+        onLogout={onLogout}
       />
       <section className="relative z-1 flex h-full w-full min-h-0 gap-[clamp(10px,1.667cqw,18px)] overflow-hidden p-[clamp(6px,0.833cqw,10px)] @container-size">
         <HomeSidebar

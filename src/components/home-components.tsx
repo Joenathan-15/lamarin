@@ -2,6 +2,8 @@ import React from 'react';
 import {
   FileText,
   LayoutDashboard,
+  LoaderCircle,
+  LogOut,
   UserRound,
   type LucideIcon,
 } from 'lucide-react';
@@ -40,6 +42,7 @@ type HomeBrowserNavigationProps = {
   onBack: () => void;
   onForward: () => void;
   onReload: () => void;
+  onLogout: () => Promise<void>;
 };
 
 export function HomeBrowserNavigation({
@@ -49,9 +52,27 @@ export function HomeBrowserNavigation({
   onBack,
   onForward,
   onReload,
+  onLogout,
 }: HomeBrowserNavigationProps) {
+  const [isLoggingOut, setIsLoggingOut] = React.useState(false);
+  const [logoutErrorMessage, setLogoutErrorMessage] = React.useState('');
   const controlClassName =
     'grid size-7 shrink-0 place-items-center rounded-md border-0 bg-transparent p-0 text-inherit text-[clamp(16px,2.5cqh,20px)] leading-none cursor-pointer [-webkit-app-region:no-drag] enabled:hover:bg-white/[0.12] disabled:cursor-default disabled:opacity-[0.42]';
+
+  const handleLogoutClick = async () => {
+    setIsLoggingOut(true);
+    setLogoutErrorMessage('');
+
+    try {
+      await onLogout();
+    } catch (error) {
+      setLogoutErrorMessage(
+        error instanceof Error ? error.message : 'Could not log out.',
+      );
+    } finally {
+      setIsLoggingOut(false);
+    }
+  };
 
   return (
     <div className="absolute inset-x-0 top-0 z-3 flex h-8 items-center justify-between border-b border-white/20 pl-2 pr-[calc(100vw-env(titlebar-area-x,0px)-env(titlebar-area-width,100vw))] [-webkit-app-region:drag]">
@@ -86,6 +107,34 @@ export function HomeBrowserNavigation({
           onClick={onReload}
         >
           ↻
+        </button>
+      </div>
+      <div className="relative z-1 ml-auto flex items-center gap-2 [-webkit-app-region:no-drag]">
+        {logoutErrorMessage && (
+          <span
+            className="max-w-52 truncate text-[11px] text-red-200"
+            role="alert"
+            title={logoutErrorMessage}
+          >
+            {logoutErrorMessage}
+          </span>
+        )}
+        <button
+          className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md border-0 bg-transparent px-2 text-[11px] text-white/85 cursor-pointer enabled:hover:bg-white/[0.12] enabled:hover:text-white disabled:cursor-wait disabled:opacity-60"
+          type="button"
+          aria-label="Log out"
+          disabled={isLoggingOut}
+          onClick={() => void handleLogoutClick()}
+        >
+          {isLoggingOut ? (
+            <LoaderCircle
+              className="size-3.5 animate-spin"
+              aria-hidden="true"
+            />
+          ) : (
+            <LogOut className="size-3.5" aria-hidden="true" />
+          )}
+          <span>{isLoggingOut ? 'Logging out…' : 'Log out'}</span>
         </button>
       </div>
     </div>
