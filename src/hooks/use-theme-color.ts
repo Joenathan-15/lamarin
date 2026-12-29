@@ -17,6 +17,8 @@ function readSavedThemeColor(): string | null {
 
 export function useThemeColor() {
   const [themeColor, setThemeColor] = React.useState(readSavedThemeColor);
+  const [hasPendingThemeChange, setHasPendingThemeChange] =
+    React.useState(false);
   const initialHsv = themeColor ? convertHexColorToHsv(themeColor) : null;
   const [hue, setHue] = React.useState(
     initialHsv?.hue ?? defaultThemeColorHsv.hue,
@@ -50,10 +52,29 @@ export function useThemeColor() {
     window.localStorage.removeItem(secondaryThemeColorStorageKey);
   }, [themeColor]);
 
+  const applySavedThemeColor = (savedColor: string | null) => {
+    setHasPendingThemeChange(false);
+
+    if (!savedColor) {
+      setHue(defaultThemeColorHsv.hue);
+      setSaturation(defaultThemeColorHsv.saturation);
+      setBrightness(defaultThemeColorHsv.brightness);
+      setThemeColor(null);
+      return;
+    }
+
+    const savedHsv = convertHexColorToHsv(savedColor);
+    setHue(savedHsv.hue);
+    setSaturation(savedHsv.saturation);
+    setBrightness(savedHsv.brightness);
+    setThemeColor(savedColor);
+  };
+
   const updateColorFromSaturationAndBrightness = (
     nextSaturation: number,
     nextBrightness: number,
   ) => {
+    setHasPendingThemeChange(true);
     setSaturation(nextSaturation);
     setBrightness(nextBrightness);
     setThemeColor(convertHsvColorToHex(hue, nextSaturation, nextBrightness));
@@ -75,6 +96,7 @@ export function useThemeColor() {
   };
 
   const selectThemeColorPreset = (color: string) => {
+    setHasPendingThemeChange(true);
     const selectedHsv = convertHexColorToHsv(color);
     setHue(selectedHsv.hue);
     setSaturation(selectedHsv.saturation);
@@ -93,6 +115,7 @@ export function useThemeColor() {
   };
 
   const resetThemeColor = () => {
+    setHasPendingThemeChange(true);
     setHue(defaultThemeColorHsv.hue);
     setSaturation(defaultThemeColorHsv.saturation);
     setBrightness(defaultThemeColorHsv.brightness);
@@ -100,7 +123,9 @@ export function useThemeColor() {
   };
 
   return {
+    applySavedThemeColor,
     brightness,
+    hasPendingThemeChange,
     hue,
     resetThemeColor,
     saturation,

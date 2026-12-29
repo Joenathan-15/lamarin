@@ -1,4 +1,5 @@
 import React from 'react';
+import { LoaderCircle } from 'lucide-react';
 import { motion, useAnimationControls } from 'motion/react';
 import { jobPortals } from '../utils/job-portals';
 import { convertHsvColorToHex, themeColorPresets } from '../utils/theme-color';
@@ -69,6 +70,8 @@ type OnboardingStepCardProps = {
   onSkip?: () => void;
   onBack?: () => void;
   preview: React.ReactNode;
+  actionError?: string;
+  isSaving?: boolean;
 };
 
 const onboardingStepCopy: Record<
@@ -111,6 +114,8 @@ export function OnboardingStepCard({
   onSkip,
   onBack,
   preview,
+  actionError,
+  isSaving = false,
 }: OnboardingStepCardProps) {
   const { title, description } = onboardingStepCopy[step];
   const isFinalSteps = step === 'onboarding-4' || step === 'onboarding-5';
@@ -136,19 +141,38 @@ export function OnboardingStepCard({
         <p className="m-0 w-full text-sm font-bold text-[#a4a4a5]">
           {description}
         </p>
+        {actionError && (
+          <p className="m-0 w-full text-sm text-red-300" role="alert">
+            {actionError}
+          </p>
+        )}
         <div className={spacerClassName} />
         <button
-          className={`${actionButtonBaseClassName} ${actionButtonSizeClassName} rounded-md border-0 bg-(--theme-color,#55575e) text-lg`}
+          className={`${actionButtonBaseClassName} ${actionButtonSizeClassName} rounded-md border-0 bg-(--theme-color,#55575e) text-lg disabled:cursor-wait disabled:opacity-60`}
           type="button"
           onClick={onNext}
+          disabled={isSaving}
         >
-          {step === 'onboarding-5' ? 'Start' : 'Next'}
+          {isSaving ? (
+            <span className="inline-flex items-center gap-2">
+              <LoaderCircle
+                className="size-4 animate-spin"
+                aria-hidden="true"
+              />
+              Saving…
+            </span>
+          ) : step === 'onboarding-5' ? (
+            'Start'
+          ) : (
+            'Next'
+          )}
         </button>
         {step === 'onboarding-4' && onSkip && (
           <button
             className={`${actionButtonBaseClassName} ${actionButtonSizeClassName} rounded-md border border-white/15 bg-transparent text-sm text-white/80 hover:border-white/35 hover:text-white`}
             type="button"
             onClick={onSkip}
+            disabled={isSaving}
           >
             Skip for now
           </button>

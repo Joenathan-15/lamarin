@@ -47,8 +47,7 @@ export const jobPortals: JobPortal[] = [
   },
 ];
 
-const defaultFavoritePortalIds = ['jobstreet', 'linkedin', 'glints'];
-const selectedPortalStorageKey = 'lamarin-selected-portals';
+export const defaultFavoritePortalIds = ['jobstreet', 'linkedin', 'glints'];
 
 export function getFavoriteJobPortals(selectedPortalIds: string[]) {
   const favoritePortalIds = selectedPortalIds.length
@@ -56,11 +55,4 @@ export function getFavoriteJobPortals(selectedPortalIds: string[]) {
     : defaultFavoritePortalIds;
 
   return jobPortals.filter((portal) => favoritePortalIds.includes(portal.id));
-}
-
-export function saveSelectedJobPortals(portalIds: string[]): void {
-  window.localStorage.setItem(
-    selectedPortalStorageKey,
-    JSON.stringify(portalIds),
-  );
 }
