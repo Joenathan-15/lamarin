@@ -1,6 +1,13 @@
 import type { Session } from '@supabase/supabase-js';
 import { getSupabaseClient } from './supabase-client';
 
+export async function hasStoredAuthSession() {
+  const { data, error } = await getSupabaseClient().auth.getSession();
+
+  if (error) throw error;
+  return data.session !== null;
+}
+
 export async function signInWithEmailPassword(
   email: string,
   password: string,

@@ -16,13 +16,25 @@ import {
 } from './components/onboarding-components';
 import { useBrowserNavigation } from './hooks/use-browser-navigation';
 import { useThemeColor } from './hooks/use-theme-color';
+import { hasStoredAuthSession } from './services/auth-service';
 import {
+  loadUserPreferences,
+  markUserOnboardingCompleted,
+  saveFavoritePortalIds,
+  saveUserThemeColor,
+} from './services/profile-service';
+import {
+  defaultFavoritePortalIds,
   getFavoriteJobPortals,
   jobPortals,
-  saveSelectedJobPortals,
 } from './utils/job-portals';
 
-type OnboardingScreen = 'welcome' | 'login' | OnboardingStep | 'home';
+type OnboardingScreen =
+  | 'restoring-session'
+  | 'welcome'
+  | 'login'
+  | OnboardingStep
+  | 'home';
 
 function HomeScreen({ selectedPortalIds }: { selectedPortalIds: string[] }) {
   const [activePortalId, setActivePortalId] = React.useState(
@@ -78,23 +90,65 @@ function HomeScreen({ selectedPortalIds }: { selectedPortalIds: string[] }) {
 }
 
 function OnboardingFlow() {
-  const [screen, setScreen] = React.useState<OnboardingScreen>('welcome');
+  const [screen, setScreen] =
+    React.useState<OnboardingScreen>('restoring-session');
   const [selectedPortals, setSelectedPortals] = React.useState<string[]>([]);
+  const [isSavingPortals, setIsSavingPortals] = React.useState(false);
+  const [portalSaveError, setPortalSaveError] = React.useState('');
   const themeColor = useThemeColor();
 
   React.useEffect(() => {
     window.titleBarOverlay.setVisible(screen === 'home');
   }, [screen]);
 
+  React.useEffect(() => {
+    let isMounted = true;
+
+    const restoreAuthenticatedUserSession = async () => {
+      try {
+        if (!(await hasStoredAuthSession())) {
+          if (isMounted) setScreen('welcome');
+          return;
+        }
+
+        const userPreferences = await loadUserPreferences();
+        if (!isMounted) return;
+
+        setSelectedPortals(userPreferences.favoritePortalIds);
+        themeColor.applySavedThemeColor(userPreferences.themeColor);
+        setScreen(
+          userPreferences.onboardingCompleted ? 'home' : 'onboarding-3',
+        );
+      } catch {
+        if (isMounted) setScreen('welcome');
+      }
+    };
+
+    void restoreAuthenticatedUserSession();
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
   const handleWelcomeComplete = () => {
     setScreen('onboarding-2');
   };
 
-  const handleLoginComplete = () => {
-    setScreen('onboarding-3');
+  const handleLoginComplete = async () => {
+    const userPreferences = await loadUserPreferences();
+    setSelectedPortals(userPreferences.favoritePortalIds);
+
+    if (themeColor.hasPendingThemeChange) {
+      await saveUserThemeColor(themeColor.themeColor);
+    } else {
+      themeColor.applySavedThemeColor(userPreferences.themeColor);
+    }
+
+    setScreen(userPreferences.onboardingCompleted ? 'home' : 'onboarding-3');
   };
 
   const handleToggleJobPortal = (portalId: string) => {
+    setPortalSaveError('');
     setSelectedPortals((currentSelection) => {
       if (currentSelection.includes(portalId)) {
         return currentSelection.filter((selectedId) => selectedId !== portalId);
@@ -105,15 +159,54 @@ function OnboardingFlow() {
     });
   };
 
-  const handleSkipJobPortalSelection = () => {
-    setSelectedPortals([]);
-    saveSelectedJobPortals([]);
-    setScreen('onboarding-5');
+  const handleSkipJobPortalSelection = async () => {
+    const defaultPortals = [...defaultFavoritePortalIds];
+    setSelectedPortals(defaultPortals);
+    setPortalSaveError('');
+    setIsSavingPortals(true);
+
+    try {
+      await saveFavoritePortalIds(defaultPortals);
+      setScreen('onboarding-5');
+    } catch (error) {
+      setPortalSaveError(
+        error instanceof Error ? error.message : 'Could not save your portals.',
+      );
+    } finally {
+      setIsSavingPortals(false);
+    }
   };
 
-  const handleContinueToFinalStep = () => {
-    saveSelectedJobPortals(selectedPortals);
-    setScreen('onboarding-5');
+  const handleContinueToFinalStep = async () => {
+    setPortalSaveError('');
+    setIsSavingPortals(true);
+
+    try {
+      await saveFavoritePortalIds(selectedPortals);
+      setScreen('onboarding-5');
+    } catch (error) {
+      setPortalSaveError(
+        error instanceof Error ? error.message : 'Could not save your portals.',
+      );
+    } finally {
+      setIsSavingPortals(false);
+    }
+  };
+
+  const handleCompleteOnboarding = async () => {
+    setPortalSaveError('');
+    setIsSavingPortals(true);
+
+    try {
+      await markUserOnboardingCompleted();
+      setScreen('home');
+    } catch (error) {
+      setPortalSaveError(
+        error instanceof Error ? error.message : 'Could not finish setup.',
+      );
+    } finally {
+      setIsSavingPortals(false);
+    }
   };
 
   const handleAdvanceOnboarding = () => {
@@ -128,7 +221,7 @@ function OnboardingFlow() {
         handleContinueToFinalStep();
         break;
       case 'onboarding-5':
-        setScreen('home');
+        void handleCompleteOnboarding();
         break;
       default:
         break;
@@ -141,6 +234,16 @@ function OnboardingFlow() {
 
   if (screen === 'home') {
     return <HomeScreen selectedPortalIds={selectedPortals} />;
+  }
+
+  if (screen === 'restoring-session') {
+    return (
+      <main className="h-screen w-screen overflow-hidden">
+        <section className="onboarding-glass-background grid h-full w-full place-items-center">
+          <p className="m-0 text-sm text-white/70">Restoring your session…</p>
+        </section>
+      </main>
+    );
   }
 
   if (screen === 'welcome') {
@@ -188,6 +291,8 @@ function OnboardingFlow() {
           onSkip={handleSkipJobPortalSelection}
           onBack={handleReturnToJobPortalSelection}
           preview={onboardingPreview}
+          actionError={portalSaveError || undefined}
+          isSaving={isSavingPortals}
         />
       </section>
     </main>

@@ -5,7 +5,7 @@ import {
 } from '../services/auth-service';
 
 type LoginScreenProps = {
-  onAuthenticated: () => void;
+  onAuthenticated: () => void | Promise<void>;
 };
 
 type LoginMode = 'sign-in' | 'sign-up';
@@ -44,7 +44,7 @@ export function LoginScreen({ onAuthenticated }: LoginScreenProps) {
         const session = await signUpWithEmailPassword(email.trim(), password);
 
         if (session) {
-          onAuthenticated();
+          await onAuthenticated();
         } else {
           handleLoginModeChange('sign-in');
           setStatusMessage(
@@ -53,7 +53,7 @@ export function LoginScreen({ onAuthenticated }: LoginScreenProps) {
         }
       } else {
         await signInWithEmailPassword(email.trim(), password);
-        onAuthenticated();
+        await onAuthenticated();
       }
     } catch (error) {
       setErrorMessage(getAuthenticationErrorMessage(error));
