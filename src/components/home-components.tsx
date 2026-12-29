@@ -1,4 +1,10 @@
 import React from 'react';
+import {
+  FileText,
+  LayoutDashboard,
+  UserRound,
+  type LucideIcon,
+} from 'lucide-react';
 import type { JobPortal } from '../utils/job-portals';
 
 export type ElectronWebviewElement = HTMLElement & {
@@ -21,9 +27,10 @@ type ElectronWebviewProps = {
 const ElectronWebview =
   'webview' as unknown as React.ComponentType<ElectronWebviewProps>;
 
-const homeNavigationItems = [
-  { name: 'Dashboard', icon: '▦' },
-  { name: 'Personalize CV', icon: '▤' },
+const homeNavigationItems: { name: string; Icon: LucideIcon }[] = [
+  { name: 'Profile', Icon: UserRound },
+  { name: 'Dashboard', Icon: LayoutDashboard },
+  { name: 'Personalize CV', Icon: FileText },
 ];
 
 type HomeBrowserNavigationProps = {
@@ -156,6 +163,7 @@ export function HomeSidebar({
         {homeNavigationItems.map((tool) => {
           const isActive =
             activeView === 'dashboard' && activeTool === tool.name;
+          const ToolIcon = tool.Icon;
           return (
             <button
               key={tool.name}
@@ -165,10 +173,13 @@ export function HomeSidebar({
               onClick={() => onSelectTool(tool.name)}
             >
               <span
-                className="inline-grid w-[clamp(14px,1.667cqw,18px)] shrink-0 basis-[clamp(14px,1.667cqw,18px)] place-items-center text-[clamp(12px,1.333cqw,16px)]"
+                className="inline-grid w-[clamp(14px,1.667cqw,18px)] shrink-0 basis-[clamp(14px,1.667cqw,18px)] place-items-center"
                 aria-hidden="true"
               >
-                {tool.icon}
+                <ToolIcon
+                  className="size-[clamp(12px,1.333cqw,16px)]"
+                  strokeWidth={1.8}
+                />
               </span>
               <span>{tool.name}</span>
             </button>
