@@ -1,9 +1,9 @@
 import React from 'react';
 import { LoaderCircle } from 'lucide-react';
-import { LoadingIndicator } from './loading-indicator';
-import { SuccessToast } from './success-toast';
-import { Button } from './ui/button';
-import { TextInput } from './ui/text-input';
+import { LoadingIndicator } from '../components/loading-indicator';
+import { SuccessToast } from '../components/success-toast';
+import { Button } from '../components/ui/button';
+import { TextInput } from '../components/ui/text-input';
 import {
   loadUserProfile,
   saveUserProfile,
@@ -58,7 +58,7 @@ function getProfileErrorMessage(error: unknown) {
     : 'Could not load your profile. Please try again.';
 }
 
-export function ProfileScreen() {
+export function ProfilePage() {
   const [profile, setProfile] = React.useState<UserProfile>(emptyUserProfile);
   const [isLoadingProfile, setIsLoadingProfile] = React.useState(true);
   const [isSavingProfile, setIsSavingProfile] = React.useState(false);

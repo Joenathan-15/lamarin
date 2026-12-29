@@ -5,7 +5,7 @@ import {
   signUpWithEmailPassword,
 } from '../services/auth-service';
 
-type LoginScreenProps = {
+type LoginPageProps = {
   onAuthenticated: () => void | Promise<void>;
 };
 
@@ -17,7 +17,7 @@ function getAuthenticationErrorMessage(error: unknown) {
     : 'Unable to authenticate. Please try again.';
 }
 
-export function LoginScreen({ onAuthenticated }: LoginScreenProps) {
+export function LoginPage({ onAuthenticated }: LoginPageProps) {
   const [loginMode, setLoginMode] = React.useState<LoginMode>('sign-in');
   const [email, setEmail] = React.useState('');
   const [password, setPassword] = React.useState('');
