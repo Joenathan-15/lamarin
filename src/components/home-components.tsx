@@ -193,7 +193,7 @@ export function HomeWorkspace({
   webviewRef,
 }: HomeWorkspaceProps) {
   return (
-    <section className="mt-26 flex min-h-0 min-w-0 grow flex-col overflow-hidden rounded-[clamp(8px,0.917cqw,14px)] bg-[linear-gradient(135deg,rgba(255,255,255,0.96),rgba(241,244,255,0.9))] text-[#20232d] backdrop-blur-[26px] backdrop-saturate-[1.4]">
+    <section className="mt-6 flex min-h-0 min-w-0 grow flex-col overflow-hidden rounded-[clamp(8px,0.917cqw,14px)] bg-[linear-gradient(135deg,rgba(255,255,255,0.96),rgba(241,244,255,0.9))] text-[#20232d] backdrop-blur-[26px] backdrop-saturate-[1.4]">
       {activeView === 'browser' ? (
         <ElectronWebview
           ref={webviewRef}
