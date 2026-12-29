@@ -12,7 +12,10 @@ import {
 } from '../components/onboarding-components';
 
 import { useThemeColor } from '../hooks/use-theme-color';
-import { hasStoredAuthSession } from '../services/auth-service';
+import {
+  hasStoredAuthSession,
+  signOutAuthenticatedUser,
+} from '../services/auth-service';
 import {
   loadUserPreferences,
   markUserOnboardingCompleted,
@@ -71,6 +74,13 @@ export function OnboardingPage() {
 
   const handleWelcomeComplete = () => {
     setScreen('onboarding-2');
+  };
+
+  const handleLogout = async () => {
+    await signOutAuthenticatedUser();
+    setSelectedPortals([]);
+    themeColor.applySavedThemeColor(null);
+    setScreen('login');
   };
 
   const handleLoginComplete = async () => {
@@ -172,7 +182,9 @@ export function OnboardingPage() {
   };
 
   if (screen === 'home') {
-    return <HomePage selectedPortalIds={selectedPortals} />;
+    return (
+      <HomePage selectedPortalIds={selectedPortals} onLogout={handleLogout} />
+    );
   }
 
   if (screen === 'restoring-session') {
