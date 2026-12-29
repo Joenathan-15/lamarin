@@ -59,7 +59,7 @@ export async function extractPdfText(file: File): Promise<string> {
   }
 }
 
-export async function savePdfResume(file: File): Promise<void> {
+export async function savePdfResume(file: File): Promise<UserResume> {
   const extractedText = await extractPdfText(file);
   const userId = await getAuthenticatedResumeOwnerId();
   const supabase = getSupabaseClient();
@@ -72,14 +72,26 @@ export async function savePdfResume(file: File): Promise<void> {
   if (existingResumesError) throw existingResumesError;
 
   const title = file.name.replace(/\.pdf$/i, '').trim() || 'My CV';
-  const { error } = await supabase.from('resumes').insert({
-    user_id: userId,
-    title,
-    extracted_text: extractedText,
-    is_default: existingResumes.length === 0,
-  });
+  const { data, error } = await supabase
+    .from('resumes')
+    .insert({
+      user_id: userId,
+      title,
+      extracted_text: extractedText,
+      is_default: existingResumes.length === 0,
+    })
+    .select('id, title, extracted_text, created_at, is_default')
+    .single();
 
   if (error) throw error;
+
+  return {
+    id: data.id,
+    title: data.title,
+    extractedText: data.extracted_text,
+    createdAt: data.created_at,
+    isDefault: data.is_default,
+  };
 }
 
 export async function setPrimaryResume(resumeId: string): Promise<void> {

@@ -327,7 +327,7 @@ export function ThemeColorPicker({
 }
 
 type CvUploadProps = {
-  onUploadPdf: (file: File) => Promise<void>;
+  onUploadPdf: (file: File) => Promise<unknown>;
 };
 
 export function CvUpload({ onUploadPdf }: CvUploadProps) {
