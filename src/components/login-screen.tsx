@@ -66,7 +66,7 @@ export function LoginScreen({ onAuthenticated }: LoginScreenProps) {
     <main className="h-screen w-screen overflow-hidden">
       <section className="onboarding-glass-background relative grid h-full w-full place-items-center">
         <div className="relative z-1 flex h-[calc(100%-60px)] w-[calc(100%-60px)] overflow-hidden rounded-[10px] bg-[#1c1c1e]">
-          <div className="flex w-[min(420px,50%)] min-w-[280px] shrink-0 flex-col justify-center gap-6 p-8 text-white">
+          <div className="flex w-[min(420px,50%)] min-w-70 shrink-0 flex-col justify-center gap-6 p-8 text-white">
             <div className="flex flex-col gap-2">
               <p className="m-0 text-xs font-semibold uppercase tracking-[0.16em] text-white/55">
                 Lamarin account
@@ -127,7 +127,7 @@ export function LoginScreen({ onAuthenticated }: LoginScreenProps) {
               )}
 
               <button
-                className="mt-1 h-11 rounded-md border-0 bg-[var(--theme-color,#55575e)] px-4 text-sm font-semibold text-white cursor-pointer disabled:cursor-wait disabled:opacity-60"
+                className="mt-1 h-11 rounded-md border-0 bg-(--theme-color,#55575e) px-4 text-sm font-semibold text-white cursor-pointer disabled:cursor-wait disabled:opacity-60"
                 type="submit"
                 disabled={isSubmitting}
               >
