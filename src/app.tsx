@@ -5,6 +5,7 @@ import {
   HomeSidebar,
   HomeWorkspace,
 } from './components/home-components';
+import { LoginScreen } from './components/login-screen';
 import {
   CvUpload,
   JobPortalGrid,
@@ -21,7 +22,7 @@ import {
   saveSelectedJobPortals,
 } from './utils/job-portals';
 
-type OnboardingScreen = 'welcome' | OnboardingStep | 'home';
+type OnboardingScreen = 'welcome' | 'login' | OnboardingStep | 'home';
 
 function HomeScreen({ selectedPortalIds }: { selectedPortalIds: string[] }) {
   const [activePortalId, setActivePortalId] = React.useState(
@@ -89,6 +90,10 @@ function OnboardingFlow() {
     setScreen('onboarding-2');
   };
 
+  const handleLoginComplete = () => {
+    setScreen('onboarding-3');
+  };
+
   const handleToggleJobPortal = (portalId: string) => {
     setSelectedPortals((currentSelection) => {
       if (currentSelection.includes(portalId)) {
@@ -114,7 +119,7 @@ function OnboardingFlow() {
   const handleAdvanceOnboarding = () => {
     switch (screen) {
       case 'onboarding-2':
-        setScreen('onboarding-3');
+        setScreen('login');
         break;
       case 'onboarding-3':
         setScreen('onboarding-4');
@@ -146,6 +151,10 @@ function OnboardingFlow() {
         </section>
       </main>
     );
+  }
+
+  if (screen === 'login') {
+    return <LoginScreen onAuthenticated={handleLoginComplete} />;
   }
 
   const onboardingPreview =
