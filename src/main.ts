@@ -35,8 +35,7 @@ app.on('web-contents-created', (_event, contents) => {
       return { action: 'deny' };
     }
 
-    void contents.loadURL(destination.toString());
-    return { action: 'deny' };
+    return { action: 'allow' };
   });
 });
 
