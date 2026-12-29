@@ -8,6 +8,12 @@ export async function hasStoredAuthSession() {
   return data.session !== null;
 }
 
+export async function signOutAuthenticatedUser(): Promise<void> {
+  const { error } = await getSupabaseClient().auth.signOut();
+
+  if (error) throw error;
+}
+
 export async function signInWithEmailPassword(
   email: string,
   password: string,
