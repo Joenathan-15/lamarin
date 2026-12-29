@@ -5,6 +5,7 @@ import {
   UserRound,
   type LucideIcon,
 } from 'lucide-react';
+import { ProfileScreen } from './profile-screen';
 import type { JobPortal } from '../utils/job-portals';
 
 export type ElectronWebviewElement = HTMLElement & {
@@ -212,6 +213,8 @@ export function HomeWorkspace({
           src={browserUrl}
           webpreferences="contextIsolation=yes,nodeIntegration=no,sandbox=yes"
         />
+      ) : activeTool === 'Profile' ? (
+        <ProfileScreen />
       ) : (
         <div
           className="min-h-0 min-w-0 grow border-0 bg-white"

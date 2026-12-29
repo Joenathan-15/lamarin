@@ -5,6 +5,7 @@ import {
   HomeSidebar,
   HomeWorkspace,
 } from './components/home-components';
+import { LoadingIndicator } from './components/loading-indicator';
 import { LoginScreen } from './components/login-screen';
 import {
   CvUpload,
@@ -240,7 +241,10 @@ function OnboardingFlow() {
     return (
       <main className="h-screen w-screen overflow-hidden">
         <section className="onboarding-glass-background grid h-full w-full place-items-center">
-          <p className="m-0 text-sm text-white/70">Restoring your session…</p>
+          <LoadingIndicator
+            caption="Restoring your session…"
+            className="text-white/75"
+          />
         </section>
       </main>
     );

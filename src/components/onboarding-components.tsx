@@ -1,4 +1,5 @@
 import React from 'react';
+import { LoaderCircle } from 'lucide-react';
 import { motion, useAnimationControls } from 'motion/react';
 import { jobPortals } from '../utils/job-portals';
 import { convertHsvColorToHex, themeColorPresets } from '../utils/theme-color';
@@ -152,7 +153,19 @@ export function OnboardingStepCard({
           onClick={onNext}
           disabled={isSaving}
         >
-          {isSaving ? 'Saving…' : step === 'onboarding-5' ? 'Start' : 'Next'}
+          {isSaving ? (
+            <span className="inline-flex items-center gap-2">
+              <LoaderCircle
+                className="size-4 animate-spin"
+                aria-hidden="true"
+              />
+              Saving…
+            </span>
+          ) : step === 'onboarding-5' ? (
+            'Start'
+          ) : (
+            'Next'
+          )}
         </button>
         {step === 'onboarding-4' && onSkip && (
           <button

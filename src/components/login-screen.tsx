@@ -1,4 +1,5 @@
 import React from 'react';
+import { LoaderCircle } from 'lucide-react';
 import {
   signInWithEmailPassword,
   signUpWithEmailPassword,
@@ -131,11 +132,19 @@ export function LoginScreen({ onAuthenticated }: LoginScreenProps) {
                 type="submit"
                 disabled={isSubmitting}
               >
-                {isSubmitting
-                  ? 'Please wait…'
-                  : isSignUpMode
-                    ? 'Create account'
-                    : 'Sign in'}
+                {isSubmitting ? (
+                  <span className="inline-flex items-center justify-center gap-2">
+                    <LoaderCircle
+                      className="size-4 animate-spin"
+                      aria-hidden="true"
+                    />
+                    {isSignUpMode ? 'Creating account…' : 'Signing in…'}
+                  </span>
+                ) : isSignUpMode ? (
+                  'Create account'
+                ) : (
+                  'Sign in'
+                )}
               </button>
             </form>
 
