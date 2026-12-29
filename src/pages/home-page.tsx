@@ -5,6 +5,7 @@ import {
   HomeWorkspace,
 } from '../components/home-components';
 import { useBrowserNavigation } from '../hooks/use-browser-navigation';
+import { DashboardPage } from './dashboard-page';
 import { jobPortals, getFavoriteJobPortals } from '../utils/job-portals';
 import { ProfilePage } from './profile-page';
 
@@ -63,6 +64,8 @@ export function HomePage({ selectedPortalIds, onLogout }: HomePageProps) {
         >
           {activeTool === 'Profile' ? (
             <ProfilePage />
+          ) : activeTool === 'Dashboard' ? (
+            <DashboardPage />
           ) : (
             <div
               className="min-h-0 min-w-0 grow border-0 bg-white"

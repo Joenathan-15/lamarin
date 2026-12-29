@@ -326,28 +326,48 @@ export function ThemeColorPicker({
   );
 }
 
-export function CvUpload() {
+type CvUploadProps = {
+  onUploadPdf: (file: File) => Promise<void>;
+};
+
+export function CvUpload({ onUploadPdf }: CvUploadProps) {
   const [selectedCvFile, setSelectedCvFile] = React.useState<File | null>(null);
   const [fileErrorMessage, setFileErrorMessage] = React.useState('');
   const [isDraggingFile, setIsDraggingFile] = React.useState(false);
+  const [isSavingResume, setIsSavingResume] = React.useState(false);
+  const [isResumeSaved, setIsResumeSaved] = React.useState(false);
 
-  const validateAndSelectCvFile = (file: File | undefined) => {
+  const validateAndSaveCvFile = async (file: File | undefined) => {
     if (!file) return;
 
-    if (!/\.(pdf|doc|docx)$/i.test(file.name)) {
+    if (!/\.pdf$/i.test(file.name)) {
       setSelectedCvFile(null);
-      setFileErrorMessage('Choose a PDF, DOC, or DOCX file.');
+      setIsResumeSaved(false);
+      setFileErrorMessage('Choose a PDF file.');
       return;
     }
 
     setSelectedCvFile(file);
     setFileErrorMessage('');
+    setIsResumeSaved(false);
+    setIsSavingResume(true);
+
+    try {
+      await onUploadPdf(file);
+      setIsResumeSaved(true);
+    } catch (error) {
+      setFileErrorMessage(
+        error instanceof Error ? error.message : 'Could not save this CV.',
+      );
+    } finally {
+      setIsSavingResume(false);
+    }
   };
 
   const handleCvFileDrop = (event: React.DragEvent<HTMLLabelElement>) => {
     event.preventDefault();
     setIsDraggingFile(false);
-    validateAndSelectCvFile(event.dataTransfer.files[0]);
+    void validateAndSaveCvFile(event.dataTransfer.files[0]);
   };
 
   const handleCvFileDragOver = (event: React.DragEvent<HTMLLabelElement>) => {
@@ -358,7 +378,8 @@ export function CvUpload() {
   const handleCvFileInputChange = (
     event: React.ChangeEvent<HTMLInputElement>,
   ) => {
-    validateAndSelectCvFile(event.currentTarget.files?.[0]);
+    void validateAndSaveCvFile(event.currentTarget.files?.[0]);
+    event.currentTarget.value = '';
   };
 
   return (
@@ -371,23 +392,35 @@ export function CvUpload() {
       <input
         className="absolute h-px w-px overflow-hidden [clip-path:inset(50%)] whitespace-nowrap"
         type="file"
-        accept=".pdf,.doc,.docx"
+        accept=".pdf,application/pdf"
+        disabled={isSavingResume}
         onChange={handleCvFileInputChange}
       />
       <span
         className="grid size-12 place-items-center rounded-full border border-[color-mix(in_srgb,var(--theme-secondary-color,#a9a9b0)_54%,transparent)] text-[26px] leading-none text-(--theme-secondary-color,#a9a9b0)"
         aria-hidden="true"
       >
-        ↑
+        {isSavingResume ? (
+          <LoaderCircle className="size-6 animate-spin" />
+        ) : (
+          '↑'
+        )}
       </span>
       <span className="max-w-full text-xl font-bold wrap-anywhere">
         {selectedCvFile ? selectedCvFile.name : 'Drop Here'}
       </span>
       <span className="text-[13px] text-[#a4a4a5]">
-        {selectedCvFile
-          ? 'Click to choose a different file'
-          : 'or click to upload · PDF, DOC, DOCX'}
+        {isSavingResume
+          ? 'Extracting text and saving your CV…'
+          : selectedCvFile
+            ? 'Click to choose a different PDF'
+            : 'or click to upload · PDF'}
       </span>
+      {isResumeSaved && (
+        <span className="text-[13px] text-emerald-200" role="status">
+          CV extracted and saved. It will appear on your dashboard.
+        </span>
+      )}
       {fileErrorMessage && (
         <span className="text-[13px] text-[#ff9b9b]" role="alert">
           {fileErrorMessage}

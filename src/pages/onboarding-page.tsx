@@ -23,6 +23,7 @@ import {
   saveUserThemeColor,
 } from '../services/profile-service';
 import { defaultFavoritePortalIds } from '../utils/job-portals';
+import { savePdfResume } from '../services/resume-service';
 
 type OnboardingScreen =
   | 'restoring-session'
@@ -228,7 +229,7 @@ export function OnboardingPage() {
         onReset={themeColor.resetThemeColor}
       />
     ) : screen === 'onboarding-3' ? (
-      <CvUpload />
+      <CvUpload onUploadPdf={savePdfResume} />
     ) : screen === 'onboarding-4' ? (
       <JobPortalGrid
         selectedPortals={selectedPortals}
